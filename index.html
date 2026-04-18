@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Анализ сфер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #1a1a2e;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+
+        .search-group {
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .job-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e0e7ff;
+            text-transform: capitalize;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e8e8f0;
+        }
+
+        .info-icon {
+            font-size: 24px;
+            width: 48px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            width: 140px;
+            color: #555;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #1a1a2e;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0e7ff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4c51bf;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+        }
+
+        /* Стили для фильтрации */
+        .filter-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e7ff;
+        }
+
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .salary-range {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .range-input {
+            flex: 1;
+        }
+
+        .range-input input {
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .filter-results {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+
+        .filter-item {
+            padding: 10px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e0e7ff;
+        }
+
+        .filter-item:hover {
+            background: #e0e7ff;
+            transform: translateX(4px);
+        }
+
+        .filter-item-name {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .filter-item-salary {
+            font-size: 12px;
+            color: #667eea;
+            margin-top: 4px;
+        }
+
+        .show-all-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .show-all-btn:hover {
+            background: #5a67d8;
+        }
+
+        /* Стили для сравнения */
+        .compare-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e7ff;
+        }
+
+        .compare-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .compare-btn:hover {
+            opacity: 0.9;
+        }
+
+        .compare-container {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .compare-container.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .compare-card {
+            background: #f8f9ff;
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .compare-card-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e7ff;
+            text-transform: capitalize;
+        }
+
+        .compare-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 8px 0;
+        }
+
+        .compare-diff {
+            text-align: center;
+            padding: 12px;
+            background: #e0e7ff;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .winner {
+            color: #10b981;
+        }
+
+        .loser {
+            color: #ef4444;
+        }
+
+        .close-compare {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔍 Поиск зарплат по сферам</h1>
+            <div class="subtitle">65+ профессий · Актуальные данные 2025</div>
+
+            <div class="search-group">
+                <label>📌 Выберите или начните вводить сферу</label>
+                <input type="text" id="searchInput" placeholder="Например: бухгалтерия, юриспруденция, маркетинг..." autocomplete="off" list="jobSuggestions">
+                <datalist id="jobSuggestions"></datalist>
+
+                <!-- Блок фильтрации по зарплате -->
+                <div class="filter-section">
+                    <div class="filter-title">🎯 Фильтр по зарплате (в месяц)</div>
+                    <div class="salary-range">
+                        <div class="range-input">
+                            <input type="number" id="minSalary" placeholder="От (₽)" value="">
+                        </div>
+                        <div class="range-input">
+                            <input type="number" id="maxSalary" placeholder="До (₽)" value="">
+                        </div>
+                    </div>
+                    <div id="filterResults" class="filter-results" style="display: none;"></div>
+                    <button id="showAllBtn" class="show-all-btn" style="display: none;">Сбросить фильтр</button>
+                </div>
+            </div>
+
+            <div id="resultContainer" class="result-card"></div>
+
+            <!-- Блок сравнения двух сфер -->
+            <div class="compare-section">
+                <div class="filter-title">🔄 Сравнение двух сфер</div>
+                <select id="compareSelect1">
+                    <option value="">Выберите первую сферу</option>
+                </select>
+                <select id="compareSelect2">
+                    <option value="">Выберите вторую сферу</option>
+                </select>
+                <button id="compareBtn" class="compare-btn">📊 Сравнить</button>
+                
+                <div id="compareContainer" class="compare-container">
+                    <div id="compareContent"></div>
+                    <button id="closeCompare" class="close-compare">Закрыть сравнение</button>
+                </div>
+            </div>
+        </div>
+        <footer>⚡ 65+ сфер в базе · Данные обновляются ежемесячно</footer>
+    </div>
+
+    <script>
+        const jobs = [
+            { name: "добывающая промышленность", salary: "103440", experience: "854", min: "20000", max: "495600" },
+            { name: "недвижимость", salary: "86716", experience: "1252", min: "13547", max: "300000" },
+            { name: "строительство", salary: "86716", experience: "1252", min: "13547", max: "300000" },
+            { name: "ремонт", salary: "86716", experience: "1252", min: "13547", max: "300000" },
+            { name: "стройматериалы", salary: "86716", experience: "1252", min: "13547", max: "300000" },
+            { name: "электроэнергетика", salary: "61188", experience: "1345", min: "11064", max: "331500" },
+            { name: "логистика", salary: "66293", experience: "2079", min: "0", max: "275000" },
+            { name: "ЖКХ", salary: "51034", experience: "2505", min: "0", max: "400000" },
+            { name: "транспорт", salary: "66293", experience: "2079", min: "0", max: "275000" },
+            { name: "эксплуатация", salary: "51034", experience: "2505", min: "0", max: "400000" },
+            { name: "ВЭД", salary: "66293", experience: "2079", min: "0", max: "275000" },
+            { name: "автобизнес", salary: "66293", experience: "2079", min: "0", max: "275000" },	
+            { name: "склад", salary: "66293", experience: "2079", min: "0", max: "275000" },
+            { name: "рабочие специальности", salary: "59678", experience: "1234", min: "0", max: "300592" },
+            { name: "пищевая промышленность", salary: "52038", experience: "823", min: "12950", max: "300000" },
+            { name: "металлургия", salary: "71289", experience: "670", min: "15000", max: "202500" },
+            { name: "металлообработка", salary: "71289", experience: "670", min: "15000", max: "202500" },
+            { name: "топливная промышленность", salary: "71736", experience: "169", min: "24092", max: "220000" },
+            { name: "химическая", salary: "71736", experience: "169", min: "24092", max: "220000" },
+            { name: "государственная служба", salary: "50732", experience: "1161", min: "12342", max: "215000" },
+            { name: "машиностроение", salary: "66882", experience: "881", min: "8000", max: "200000" },
+            { name: "нефтехимическая", salary: "71736", experience: "169", min: "24092", max: "220000" },
+            { name: "некоммерческие организации", salary: "50732", experience: "1161", min: "12342", max: "215000" },
+            { name: "связь", salary: "59909", experience: "540", min: "0", max: "275000" },
+            { name: "телекоммуникации", salary: "59909", experience: "540", min: "0", max: "275000" },
+            { name: "безопасность", salary: "49893", experience: "1010", min: "0", max: "249000" },
+            { name: "информационные технологии", salary: "59909", experience: "540", min: "0", max: "275000" },
+            { name: "службы охраны", salary: "49893", experience: "1010", min: "0", max: "249000" },
+            { name: "сельское хозяйство", salary: "50460", experience: "1070", min: "12903", max: "175000" },
+            { name: "экология", salary: "50460", experience: "1070", min: "12903", max: "175000" },
+            { name: "ветеринария", salary: "50460", experience: "1070", min: "12903", max: "175000" },
+            { name: "целлюлозно-бумажная промышленность", salary: "48076", experience: "326", min: "19500", max: "200000" },
+            { name: "лесная", salary: "48076", experience: "326", min: "19500", max: "200000" },
+            { name: "административная работа", salary: "42174", experience: "449", min: "0", max: "348000" },
+            { name: "деревообрабатывающая", salary: "48076", experience: "326", min: "19500", max: "200000" },
+            { name: "услуги населению", salary: "46937", experience: "424", min: "13464", max: "210001" },
+            { name: "высший менеджмент", salary: "74503", experience: "220", min: "0", max: "181000" },
+            { name: "АХО", salary: "42174", experience: "449", min: "0", max: "348000" },
+            { name: "сервисное обслуживание", salary: "46937", experience: "424", min: "13464", max: "210001" },
+            { name: "секретариат", salary: "42174", experience: "449", min: "0", max: "348000" },
+            { name: "управление персоналом", salary: "50669", experience: "167", min: "14000", max: "181000" },
+            { name: "юриспруденция", salary: "50454", experience: "219", min: "0", max: "215000" },
+            { name: "кадровая служба", salary: "50669", experience: "167", min: "14000", max: "181000" },
+            { name: "культура и развлечения", salary: "43883", experience: "601", min: "0", max: "197000" },
+            { name: "искусство", salary: "43883", experience: "601", min: "0", max: "197000" },
+            { name: "бухгалтерия", salary: "46224", experience: "558", min: "0", max: "168074" },
+            { name: "управленческий учет", salary: "46224", experience: "558", min: "0", max: "168074" },
+            { name: "налоги", salary: "46224", experience: "558", min: "0", max: "168074" },
+            { name: "пенсионное обеспечение", salary: "51132", experience: "196", min: "0", max: "134342" },
+            { name: "банки", salary: "51132", experience: "196", min: "0", max: "134342" },
+            { name: "гостиницы", salary: "33066", experience: "766", min: "0", max: "162000" },
+            { name: "маркетинг", salary: "46853", experience: "166", min: "0", max: "200000" },
+            { name: "страхование", salary: "51132", experience: "196", min: "0", max: "134342" },
+            { name: "туризм", salary: "33066", experience: "766", min: "0", max: "162000" },
+            { name: "PR", salary: "46853", experience: "166", min: "0", max: "200000" },
+            { name: "работы", salary: "35306", experience: "772", min: "0", max: "143700" },
+            { name: "кредит", salary: "51132", experience: "196", min: "0", max: "134342" },
+            { name: "рестораны", salary: "33066", experience: "766", min: "0", max: "162000" },
+            { name: "реклама", salary: "46853", experience: "166", min: "0", max: "200000" },
+            { name: "не требующие квалификации", salary: "35306", experience: "772", min: "0", max: "143700" },
+            { name: "стратегическое развитие", salary: "45447", experience: "259", min: "0", max: "145000" },
+            { name: "фитнес", salary: "41470", experience: "264", min: "7818", max: "152500" },
+            { name: "спорт", salary: "41470", experience: "264", min: "7818", max: "152500" },
+            { name: "салоны красоты", salary: "41470", experience: "264", min: "7818", max: "152500" },
+            { name: "управление", salary: "45447", experience: "159", min: "0", max: "145000" },
+            { name: "консалтинг", salary: "45447", experience: "159", min: "0", max: "145000" },
+            { name: "легкая промышленность", salary: "42591", experience: "156", min: "12903", max: "110000" },
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsDatalist = document.getElementById('jobSuggestions');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // Заполняем подсказки
+        function populateSuggestions() {
+            suggestionsDatalist.innerHTML = '';
+            jobs.forEach(job => {
+                const option = document.createElement('option');
+                option.value = job.name;
+                suggestionsDatalist.appendChild(option);
+            });
+        }
+
+        // Функция для перевода числа в читаемый вид спроса
+        function formatDemand(demand) {
+            const num = parseInt(demand);
+            if (isNaN(num)) return demand;
+            if (num > 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        // Форматирование чисел
+        function formatNumber(num) {
+            return Number(num).toLocaleString('ru-RU');
+        }
+
+        // Отображаем карточку
+        function displayJob(job) {
+            resultContainer.innerHTML = `
+                <div class="job-title">${job.name.charAt(0).toUpperCase() + job.name.slice(1)}</div>
+                <div class="info-row">
+                    <div class="info-icon">💰</div>
+                    <div class="info-label">Средняя зарплата</div>
+                    <div class="info-value"><strong>${formatNumber(job.salary)} ₽</strong></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">📈</div>
+                    <div class="info-label">Мин. зарплата</div>
+                    <div class="info-value">${formatNumber(job.min)} ₽</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">🚀</div>
+                    <div class="info-label">Макс. зарплата</div>
+                    <div class="info-value">${formatNumber(job.max)} ₽</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">📊</div>
+                    <div class="info-label">Спрос (вакансий)</div>
+                    <div class="info-value"><span class="badge">${formatDemand(job.experience)} вакансий</span></div>
+                </div>
+            `;
+            resultContainer.classList.add('show');
+        }
+
+        function showNotFound() {
+            resultContainer.innerHTML = `
+                <div class="no-results">
+                    Сфера не найдена
+                    <small>Попробуйте выбрать из выпадающего списка</small>
+                </div>
+            `;
+            resultContainer.classList.add('show');
+        }
+
+        function handleSearch() {
+            const query = searchInput.value.trim().toLowerCase();
+            if (!query) {
+                resultContainer.classList.remove('show');
+                return;
+            }
+
+            const found = jobs.find(job => job.name.toLowerCase() === query);
+            if (found) {
+                displayJob(found);
+            } else {
+                showNotFound();
+            }
+        }
+
+        // ===== ФИЛЬТРАЦИЯ ПО ЗАРПЛАТЕ =====
+        // ===== ФИЛЬТРАЦИЯ ПО ЗАРПЛАТЕ =====
+const minSalaryInput = document.getElementById('minSalary');
+const maxSalaryInput = document.getElementById('maxSalary');
+const filterResultsDiv = document.getElementById('filterResults');
+const showAllBtn = document.getElementById('showAllBtn');
+
+function filterBySalary() {
+    const minVal = minSalaryInput.value ? parseInt(minSalaryInput.value) : null;
+    const maxVal = maxSalaryInput.value ? parseInt(maxSalaryInput.value) : null;
+    
+    // Если оба поля пустые или 0 - скрываем фильтр
+    if ((!minVal || minVal === 0) && (!maxVal || maxVal === 0)) {
+        filterResultsDiv.style.display = 'none';
+        showAllBtn.style.display = 'none';
+        return;
+    }
+    
+    const filtered = jobs.filter(job => {
+        const salary = parseInt(job.salary);
+        if (minVal && maxVal) return salary >= minVal && salary <= maxVal;
+        if (minVal) return salary >= minVal;
+        if (maxVal) return salary <= maxVal;
+        return true;
+    }).sort((a,b) => parseInt(b.salary) - parseInt(a.salary));
+    
+    if (filtered.length === 0) {
+        filterResultsDiv.innerHTML = '<div class="filter-item">❌ Нет сфер в этом диапазоне</div>';
+    } else {
+        filterResultsDiv.innerHTML = filtered.map(job => `
+            <div class="filter-item" onclick="selectJobFromFilter('${job.name.replace(/'/g, "\\'")}')">
+                <div class="filter-item-name">${job.name}</div>
+                <div class="filter-item-salary">💰 ${formatNumber(job.salary)} ₽</div>
+            </div>
+        `).join('');
+    }
+    
+    filterResultsDiv.style.display = 'block';
+    showAllBtn.style.display = 'block';
+}
+
+window.selectJobFromFilter = function(jobName) {
+    searchInput.value = jobName;
+    handleSearch();
+    clearFilter(); // Очищаем фильтр после выбора
+}
+
+function clearFilter() {
+    minSalaryInput.value = '';
+    maxSalaryInput.value = '';
+    filterResultsDiv.style.display = 'none';
+    showAllBtn.style.display = 'none';
+    filterResultsDiv.innerHTML = ''; // Очищаем содержимое
+}
+
+// Добавляем обработчик для кнопки "Показать все результаты"
+if (showAllBtn) {
+    showAllBtn.addEventListener('click', clearFilter);
+}
+
+minSalaryInput.addEventListener('input', filterBySalary);
+maxSalaryInput.addEventListener('input', filterBySalary);
+
+        // ===== СРАВНЕНИЕ ДВУХ СФЕР =====
+        const compareSelect1 = document.getElementById('compareSelect1');
+        const compareSelect2 = document.getElementById('compareSelect2');
+        const compareBtn = document.getElementById('compareBtn');
+        const compareContainer = document.getElementById('compareContainer');
+        const compareContent = document.getElementById('compareContent');
+        const closeCompare = document.getElementById('closeCompare');
+
+        function populateCompareSelects() {
+            const options = jobs.map(job => `<option value="${job.name.replace(/"/g, '&quot;')}">${job.name}</option>`).join('');
+            compareSelect1.innerHTML = '<option value="">Выберите первую сферу</option>' + options;
+            compareSelect2.innerHTML = '<option value="">Выберите вторую сферу</option>' + options;
+        }
+
+        function compareSpheres() {
+            const sphere1 = compareSelect1.value;
+            const sphere2 = compareSelect2.value;
+            
+            if (!sphere1 || !sphere2) {
+                alert('Пожалуйста, выберите обе сферы для сравнения');
+                return;
+            }
+            
+            const job1 = jobs.find(j => j.name === sphere1);
+            const job2 = jobs.find(j => j.name === sphere2);
+            
+            if (!job1 || !job2) return;
+            
+            const salary1 = parseInt(job1.salary);
+            const salary2 = parseInt(job2.salary);
+            const diff = salary1 - salary2;
+            const diffPercent = ((diff / salary2) * 100).toFixed(1);
+            
+            compareContent.innerHTML = `
+                <div class="compare-grid">
+                    <div class="compare-card">
+                        <div class="compare-card-title">${job1.name}</div>
+                        <div>💰 Средняя зарплата</div>
+                        <div class="compare-value">${formatNumber(job1.salary)} ₽</div>
+                        <div>📊 Спрос: ${formatDemand(job1.experience)} вакансий</div>
+                        <div>📈 Диапазон: ${formatNumber(job1.min)} - ${formatNumber(job1.max)} ₽</div>
+                    </div>
+                    <div class="compare-card">
+                        <div class="compare-card-title">${job2.name}</div>
+                        <div>💰 Средняя зарплата</div>
+                        <div class="compare-value">${formatNumber(job2.salary)} ₽</div>
+                        <div>📊 Спрос: ${formatDemand(job2.experience)} вакансий</div>
+                        <div>📈 Диапазон: ${formatNumber(job2.min)} - ${formatNumber(job2.max)} ₽</div>
+                    </div>
+                </div>
+                <div class="compare-diff">
+                    ${diff > 0 ? 
+                        `<span class="winner">${job1.name}</span> получают на <strong>${formatNumber(diff)} ₽ (${diffPercent}%)</strong> больше, чем <span class="loser">${job2.name}</span>` : 
+                        diff < 0 ?
+                        `<span class="winner">${job2.name}</span> получают на <strong>${formatNumber(Math.abs(diff))} ₽ (${Math.abs(diffPercent)}%)</strong> больше, чем <span class="loser">${job1.name}</span>` :
+                        `💰 Зарплаты в этих сферах одинаковые`
+                    }
+                </div>
+            `;
+            compareContainer.classList.add('show');
+        }
+
+        if (closeCompare) {
+            closeCompare.addEventListener('click', () => {
+                compareContainer.classList.remove('show');
+                compareSelect1.value = '';
+                compareSelect2.value = '';
+            });
+        }
+
+        compareBtn.addEventListener('click', compareSpheres);
+        searchInput.addEventListener('input', handleSearch);
+        searchInput.addEventListener('change', handleSearch);
+
+        populateSuggestions();
+        populateCompareSelects();
+    </script>
+</body>
+</html>
+
+
+
+
+        
